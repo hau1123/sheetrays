@@ -1,0 +1,200 @@
+[
+ {
+  "scroll": "PHerc0125",
+  "sheets_per_turn": 0.51,
+  "conductance": 6.3,
+  "layers": 100,
+  "found": "CW",
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": null,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0139",
+  "sheets_per_turn": -0.99,
+  "conductance": 47.3,
+  "layers": 8,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0211",
+  "sheets_per_turn": -0.9,
+  "conductance": 12.6,
+  "layers": 16,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0332",
+  "sheets_per_turn": -0.92,
+  "conductance": 92.6,
+  "layers": 8,
+  "found": "ACW",
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": null,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0358",
+  "sheets_per_turn": -0.66,
+  "conductance": 11.0,
+  "layers": 32,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0813",
+  "sheets_per_turn": 1.01,
+  "conductance": 15.6,
+  "layers": 16,
+  "found": "CW",
+  "catalogue": "CW",
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": false,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0826",
+  "sheets_per_turn": -1.51,
+  "conductance": 10.3,
+  "layers": 48,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc1203",
+  "sheets_per_turn": 1.1,
+  "conductance": 20.3,
+  "layers": 8,
+  "found": "CW",
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": null,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc1451",
+  "sheets_per_turn": 0.98,
+  "conductance": 54.0,
+  "layers": 8,
+  "found": "CW",
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": null,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHercMANB",
+  "sheets_per_turn": 2.37,
+  "conductance": 10.0,
+  "layers": 72,
+  "found": "CW",
+  "catalogue": "CW",
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": false,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHercParis4",
+  "sheets_per_turn": 1.18,
+  "conductance": 21.3,
+  "layers": 8,
+  "found": "CW",
+  "catalogue": "CW",
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": false,
+  "centre": "published umbilicus"
+ },
+ {
+  "scroll": "PHerc0175A",
+  "sheets_per_turn": -0.92,
+  "conductance": 29.7,
+  "layers": 8,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHerc0175B",
+  "sheets_per_turn": -1.03,
+  "conductance": 1.4,
+  "layers": 3,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHerc0306B",
+  "sheets_per_turn": -0.67,
+  "conductance": 6.8,
+  "layers": 5,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHerc0841",
+  "sheets_per_turn": -0.95,
+  "conductance": 16.4,
+  "layers": 6,
+  "found": "ACW",
+  "catalogue": "ACW",
+  "z_direction_is_top_to_bottom": true,
+  "in the catalogue": true,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHerc0846A",
+  "sheets_per_turn": 1.72,
+  "conductance": 12.6,
+  "layers": 6,
+  "found": "CW",
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": null,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHerc1218",
+  "sheets_per_turn": 0.42,
+  "conductance": 3.6,
+  "layers": 7,
+  "found": null,
+  "catalogue": "CW",
+  "z_direction_is_top_to_bottom": false,
+  "in the catalogue": false,
+  "centre": "centre placed by eye"
+ },
+ {
+  "scroll": "PHercMAN5",
+  "sheets_per_turn": 0.5,
+  "conductance": 13.3,
+  "layers": 13,
+  "found": null,
+  "catalogue": null,
+  "z_direction_is_top_to_bottom": null,
+  "in the catalogue": null,
+  "centre": "centre placed by eye"
+ }
+]

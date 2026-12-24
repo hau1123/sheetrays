@@ -1,0 +1,68 @@
+{
+ "20": {
+  "places": 607739,
+  "on a sheet": 0.5434273594421289,
+  "after settling": 0.8416622925301815,
+  "moved by, median": 1.2058231114137228
+ },
+ "30": {
+  "places": 946305,
+  "on a sheet": 0.42199396600461797,
+  "after settling": 0.7952436053914964,
+  "moved by, median": 1.6875536892599874
+ },
+ "40": {
+  "places": 1325632,
+  "on a sheet": 0.4958465094385169,
+  "after settling": 0.8042179126635446,
+  "moved by, median": 1.3536539730207446
+ },
+ "50": {
+  "places": 1695857,
+  "on a sheet": 0.3174341940387662,
+  "after settling": 0.6350205235465018,
+  "moved by, median": 1.7292575279129379
+ },
+ "60": {
+  "places": 2069209,
+  "on a sheet": 0.3584021720377207,
+  "after settling": 0.7046567069831998,
+  "moved by, median": 1.7632617012351552
+ },
+ "70": {
+  "places": 2364283,
+  "on a sheet": 0.22960829985242884,
+  "after settling": 0.5500335619720651,
+  "moved by, median": 1.8537631773066012
+ },
+ "80": {
+  "places": 2701593,
+  "on a sheet": 0.2163164473701257,
+  "after settling": 0.5692152740993924,
+  "moved by, median": 2.0538456404935608
+ },
+ "90": {
+  "places": 3076751,
+  "on a sheet": 0.28111829654073406,
+  "after settling": 0.6323670651281172,
+  "moved by, median": 1.8870681796097115
+ },
+ "100": {
+  "places": 3358845,
+  "on a sheet": 0.2448814994440053,
+  "after settling": 0.6090358441666703,
+  "moved by, median": 1.9939666321945588
+ },
+ "110": {
+  "places": 3594240,
+  "on a sheet": 0.2675950965990028,
+  "after settling": 0.604734519675926,
+  "moved by, median": 1.7618959453343135
+ },
+ "120": {
+  "places": 3765413,
+  "on a sheet": 0.2952494188552491,
+  "after settling": 0.5960506855423297,
+  "moved by, median": 1.4864012353462936
+ }
+}

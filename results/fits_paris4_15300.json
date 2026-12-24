@@ -1,0 +1,98 @@
+{
+ "layers": {
+  "1 to 1 apart": {
+   "pairs": 147,
+   "right": 0.9524,
+   "mean error": 0.02,
+   "spread": 0.32
+  },
+  "2 to 4 apart": {
+   "pairs": 355,
+   "right": 0.907,
+   "mean error": -0.04,
+   "spread": 0.45
+  },
+  "5 to 9 apart": {
+   "pairs": 423,
+   "right": 0.9078,
+   "mean error": -0.02,
+   "spread": 0.51
+  },
+  "10 to 19 apart": {
+   "pairs": 606,
+   "right": 0.9406,
+   "mean error": 0.03,
+   "spread": 0.48
+  },
+  "20 to 99 apart": {
+   "pairs": 696,
+   "right": 0.9325,
+   "mean error": 0.04,
+   "spread": 0.4
+  }
+ },
+ "patches": {
+  "1 to 1 apart": {
+   "pairs": 155,
+   "right": 0.8839,
+   "mean error": 0.02,
+   "spread": 0.3
+  },
+  "2 to 4 apart": {
+   "pairs": 373,
+   "right": 0.7828,
+   "mean error": 0.02,
+   "spread": 0.43
+  },
+  "5 to 9 apart": {
+   "pairs": 446,
+   "right": 0.7623,
+   "mean error": 0.01,
+   "spread": 0.46
+  },
+  "10 to 19 apart": {
+   "pairs": 640,
+   "right": 0.7812,
+   "mean error": 0.0,
+   "spread": 0.41
+  },
+  "20 to 99 apart": {
+   "pairs": 749,
+   "right": 0.773,
+   "mean error": -0.01,
+   "spread": 0.44
+  }
+ },
+ "fibres": {
+  "1 to 1 apart": {
+   "pairs": 155,
+   "right": 0.8323,
+   "mean error": 0.05,
+   "spread": 0.39
+  },
+  "2 to 4 apart": {
+   "pairs": 373,
+   "right": 0.6327,
+   "mean error": 0.08,
+   "spread": 0.59
+  },
+  "5 to 9 apart": {
+   "pairs": 446,
+   "right": 0.565,
+   "mean error": 0.36,
+   "spread": 0.75
+  },
+  "10 to 19 apart": {
+   "pairs": 640,
+   "right": 0.3625,
+   "mean error": 1.01,
+   "spread": 0.91
+  },
+  "20 to 99 apart": {
+   "pairs": 749,
+   "right": 0.0294,
+   "mean error": 2.1,
+   "spread": 0.64
+  }
+ }
+}

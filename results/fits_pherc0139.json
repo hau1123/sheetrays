@@ -1,0 +1,80 @@
+{
+ "none": {
+  "1 to 1 apart": {
+   "pairs": 38595,
+   "right": 0.7974,
+   "mean error": 0.07,
+   "spread": 0.46
+  },
+  "2 to 4 apart": {
+   "pairs": 72742,
+   "right": 0.6192,
+   "mean error": 0.13,
+   "spread": 0.68
+  },
+  "5 to 9 apart": {
+   "pairs": 50192,
+   "right": 0.4211,
+   "mean error": 0.39,
+   "spread": 1.13
+  },
+  "10 to 19 apart": {
+   "pairs": 4832,
+   "right": 0.3082,
+   "mean error": 0.98,
+   "spread": 1.56
+  }
+ },
+ "rays": {
+  "1 to 1 apart": {
+   "pairs": 38595,
+   "right": 0.8078,
+   "mean error": 0.03,
+   "spread": 0.42
+  },
+  "2 to 4 apart": {
+   "pairs": 72742,
+   "right": 0.6953,
+   "mean error": 0.04,
+   "spread": 0.53
+  },
+  "5 to 9 apart": {
+   "pairs": 50192,
+   "right": 0.5977,
+   "mean error": 0.06,
+   "spread": 0.67
+  },
+  "10 to 19 apart": {
+   "pairs": 4832,
+   "right": 0.4667,
+   "mean error": 0.19,
+   "spread": 0.9
+  }
+ },
+ "patches": {
+  "1 to 1 apart": {
+   "pairs": 38595,
+   "right": 0.8262,
+   "mean error": 0.01,
+   "spread": 0.41
+  },
+  "2 to 4 apart": {
+   "pairs": 72742,
+   "right": 0.7385,
+   "mean error": -0.07,
+   "spread": 0.5
+  },
+  "5 to 9 apart": {
+   "pairs": 50192,
+   "right": 0.615,
+   "mean error": -0.23,
+   "spread": 0.67
+  },
+  "10 to 19 apart": {
+   "pairs": 4832,
+   "right": 0.4644,
+   "mean error": -0.34,
+   "spread": 0.9
+  }
+ }
+}
