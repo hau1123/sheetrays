@@ -10,14 +10,17 @@ from .across import look, normals
 
 def paint(volume, grid, *, across, pixel, depth, mean=False):
     """A picture of a surface: the largest value of ``volume`` within ``depth``
-    voxels in front of it and behind it, or the mean of the values there.
+    voxels in front of it and behind it, or the mean of the values there. For
+    several depths there is a picture for each.
 
     ``grid`` holds zyx places in voxels of the volume, rows and columns
     ``across`` voxels apart, and ``pixel`` is the side of a pixel.
     """
     step = pixel / across
     size = [int((n - 1) / step) + 1 for n in grid.shape[:2]]
-    out = np.zeros(size, volume.dtype)
+    depths = np.atleast_1d(depth)
+    along = np.arange(-depths.max(), depths.max() + 1)
+    out = np.zeros((len(depths), *size), volume.dtype)
     normal = normals(grid)
 
     def places(block):
@@ -26,7 +29,8 @@ def paint(volume, grid, *, across, pixel, depth, mean=False):
             g[..., k], at, order=1, output=np.float32) for k in range(3)], -1)
             for g in (grid, normal))
 
-    for block, value in look(volume, size, places,
-                             np.arange(-depth, depth + 1)):
-        out[block] = value.mean(0) if mean else value.max(0)
-    return out
+    for block, value in look(volume, size, places, along):
+        for picture, far in zip(out, depths):
+            near = value[abs(along) <= far]
+            picture[block] = near.mean(0) if mean else near.max(0)
+    return out if np.ndim(depth) else out[0]

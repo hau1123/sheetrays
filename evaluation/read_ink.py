@@ -11,8 +11,9 @@ as Reader V4 (https://huggingface.co/domenicor046/reader-v4) or the team's own
 the same network in half precision, tile by tile, in several processes: about
 two seconds of one core for a tile of 384 pixels.
 
-Needs PyTorch and einops, and VILLA set to a checkout of
-https://github.com/ScrollPrize/villa.
+Needs VILLA set to a checkout of https://github.com/ScrollPrize/villa and an
+environment in which its models can be loaded (``uv sync --extra models`` in
+villa/vesuvius).
 """
 
 from __future__ import annotations
@@ -48,9 +49,10 @@ def network(checkpoint):
     kept = torch.load(checkpoint, map_location="cpu", weights_only=True)
     config = dict(kept["config"])
     # The loss is for training only, and villa does not know every one.
-    config["loss"] = {"terms": [
-        term for term in config["loss"]["terms"]
-        if term["name"] == "LabelSmoothedDCAndBCELoss"]}
+    if "terms" in config.get("loss", {}):
+        config["loss"] = {"terms": [
+            term for term in config["loss"]["terms"]
+            if term["name"] == "LabelSmoothedDCAndBCELoss"]}
     model = make_model(InkConfig.from_mapping(config))
     model.load_state_dict(kept["model"])
     model = model.eval().to(torch.bfloat16)

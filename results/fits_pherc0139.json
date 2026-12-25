@@ -54,27 +54,27 @@
  "patches": {
   "1 to 1 apart": {
    "pairs": 38595,
-   "right": 0.8262,
+   "right": 0.8514,
    "mean error": 0.01,
-   "spread": 0.41
+   "spread": 0.37
   },
   "2 to 4 apart": {
    "pairs": 72742,
-   "right": 0.7385,
-   "mean error": -0.07,
-   "spread": 0.5
+   "right": 0.7912,
+   "mean error": -0.03,
+   "spread": 0.43
   },
   "5 to 9 apart": {
    "pairs": 50192,
-   "right": 0.615,
-   "mean error": -0.23,
-   "spread": 0.67
+   "right": 0.6836,
+   "mean error": -0.14,
+   "spread": 0.54
   },
   "10 to 19 apart": {
    "pairs": 4832,
-   "right": 0.4644,
-   "mean error": -0.34,
-   "spread": 0.9
+   "right": 0.5337,
+   "mean error": -0.25,
+   "spread": 0.69
   }
  }
 }

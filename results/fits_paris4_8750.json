@@ -98,33 +98,33 @@
  "patches": {
   "1 to 1 apart": {
    "pairs": 156,
-   "right": 0.9231,
-   "mean error": -0.02,
+   "right": 0.9359,
+   "mean error": -0.01,
    "spread": 0.26
   },
   "2 to 4 apart": {
    "pairs": 375,
-   "right": 0.8853,
-   "mean error": -0.08,
-   "spread": 0.36
+   "right": 0.888,
+   "mean error": -0.06,
+   "spread": 0.34
   },
   "5 to 9 apart": {
    "pairs": 461,
-   "right": 0.872,
-   "mean error": -0.1,
-   "spread": 0.36
+   "right": 0.9067,
+   "mean error": -0.07,
+   "spread": 0.32
   },
   "10 to 19 apart": {
    "pairs": 625,
    "right": 0.9008,
-   "mean error": -0.1,
+   "mean error": -0.07,
    "spread": 0.32
   },
   "20 to 99 apart": {
    "pairs": 432,
-   "right": 0.7106,
-   "mean error": -0.3,
-   "spread": 0.49
+   "right": 0.787,
+   "mean error": -0.22,
+   "spread": 0.43
   }
  },
  "model": {
@@ -258,65 +258,65 @@
  "both": {
   "1 to 1 apart": {
    "pairs": 156,
-   "right": 0.9359,
-   "mean error": -0.01,
-   "spread": 0.27
+   "right": 0.9295,
+   "mean error": -0.02,
+   "spread": 0.26
   },
   "2 to 4 apart": {
    "pairs": 375,
-   "right": 0.8747,
+   "right": 0.88,
    "mean error": -0.07,
-   "spread": 0.34
+   "spread": 0.37
   },
   "5 to 9 apart": {
    "pairs": 461,
-   "right": 0.9132,
-   "mean error": -0.09,
-   "spread": 0.33
+   "right": 0.872,
+   "mean error": -0.11,
+   "spread": 0.38
   },
   "10 to 19 apart": {
    "pairs": 625,
-   "right": 0.9232,
-   "mean error": -0.08,
-   "spread": 0.31
+   "right": 0.84,
+   "mean error": -0.11,
+   "spread": 0.42
   },
   "20 to 99 apart": {
    "pairs": 432,
-   "right": 0.7917,
-   "mean error": -0.19,
-   "spread": 0.44
+   "right": 0.7616,
+   "mean error": -0.28,
+   "spread": 0.53
   }
  },
  "cross": {
   "1 to 1 apart": {
    "pairs": 156,
-   "right": 0.9359,
+   "right": 0.9423,
    "mean error": -0.03,
-   "spread": 0.25
+   "spread": 0.26
   },
   "2 to 4 apart": {
    "pairs": 375,
-   "right": 0.848,
-   "mean error": -0.11,
-   "spread": 0.34
+   "right": 0.8667,
+   "mean error": -0.1,
+   "spread": 0.35
   },
   "5 to 9 apart": {
    "pairs": 461,
-   "right": 0.7874,
+   "right": 0.7787,
    "mean error": -0.18,
-   "spread": 0.47
+   "spread": 0.43
   },
   "10 to 19 apart": {
    "pairs": 625,
-   "right": 0.7488,
-   "mean error": -0.24,
-   "spread": 0.73
+   "right": 0.7728,
+   "mean error": -0.25,
+   "spread": 0.61
   },
   "20 to 99 apart": {
    "pairs": 432,
-   "right": 0.4606,
+   "right": 0.4722,
    "mean error": -0.73,
-   "spread": 0.91
+   "spread": 0.78
   }
  }
 }

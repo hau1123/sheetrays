@@ -37,9 +37,16 @@ and is solved like it: least squares with changing weights first, and then minim
 cuts, each of which finds, among all sets of pieces however large, the one whose
 rise or fall by one winding lowers the costs most.
 
-**Laying flat.** A winding is drawn through all lines that carry its number, first
-roughly and then more and more closely, with even steps along the sheet, and then
-settled onto the sheet that the prediction shows next to it.
+**Laying flat.** A winding is drawn, by angle and height, through all lines that carry
+its number, first roughly and then more and more closely. All of its lines count until
+the surface is where most of them are, so that it follows a sheet however crumpled, and
+only then are those left out that lie elsewhere. But wherever a sheet runs at a slant,
+more papyrus lies between two places than between their angles and heights, and letters
+on it look squeezed, some of them to half their size. So every node gets a place on a
+plane where its neighbours are as far away as they are on the sheet
+([as rigid as possible](https://diglib.eg.org/handle/10.2312/SGP.SGP07.109-116), solved with cosine
+transforms), and the strip is cut again in even steps of that plane. Last it is settled
+onto the sheet that the prediction shows next to it.
 
 **Shell and count.** The numbers fill a map that knows the winding of any place,
 seen or not. The fitter pins its last winding to an outer shell; the outline of the

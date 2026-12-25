@@ -50,28 +50,47 @@ def look(volume, shape, places, along):
             used = set()
         place, facing = places(block)
         value = np.zeros((len(along), *place.shape[:2]), volume.dtype)
-        place = np.rint(place + along[:, None, None, None] * facing)
-        place = np.where(np.isfinite(place), place, -1).astype(
-            np.int32).reshape(-1, 3)
-        # Every chunk is unpacked once, for all places in it.
-        index = place // chunk
-        low = index.min(0)
-        key = np.ravel_multi_index((index - low).T, index.max(0) - low + 1)
-        order = np.argsort(key, kind="stable")
-        begin = np.flatnonzero(np.diff(key[order], prepend=-1))
-        ends = np.r_[begin[1:], len(order)]
-        flat = value.reshape(-1)
+        there = np.isfinite(place + facing).all(-1)
+        if there.any():
+            place = np.rint(place[there] + along[:, None, None]
+                            * facing[there]).astype(np.int32).reshape(-1, 3)
+            # Every chunk is unpacked once, for all places in it.
+            index = place // chunk
+            low = index.min(0)
+            key = np.ravel_multi_index(
+                (index - low).T, index.max(0) - low + 1)
+            # Few bits in a key make for a quick sort.
+            order = np.argsort(key.astype(np.min_scalar_type(key.max())),
+                               kind="stable")
+            begin = np.flatnonzero(np.diff(key[order], prepend=-1))
+            ends = np.r_[begin[1:], len(order)]
+            seen = np.zeros(len(place), volume.dtype)
 
-        def fill(job):
-            mine = order[job[0]:job[1]]
-            box = volume.chunk(tuple(index[mine[0]].tolist()))
-            if box is not None:
-                flat[mine] = box[tuple((place[mine] - index[mine] * chunk).T)]
+            def fill(job):
+                mine = order[job[0]:job[1]]
+                box = volume.chunk(tuple(index[mine[0]].tolist()))
+                if box is not None:
+                    seen[mine] = box[
+                        tuple((place[mine] - index[mine] * chunk).T)]
 
-        used.update(map(tuple, index[order[begin]].tolist()))
-        list(volume.pool.map(fill, zip(begin, ends)))
+            used.update(map(tuple, index[order[begin]].tolist()))
+            list(volume.pool.map(fill, zip(begin, ends)))
+            value[:, there] = seen.reshape(len(along), -1)
         yield block, value
     volume.kept = None
+
+
+@njit(cache=True)
+def _bits(value):
+    """The steps on the line across every place at which something is, as the
+    bits of a number."""
+    seen = np.zeros(value.shape[1:], np.int64)
+    for k in range(value.shape[0]):
+        for i in range(value.shape[1]):
+            for j in range(value.shape[2]):
+                if value[k, i, j] > 0:
+                    seen[i, j] |= 1 << k
+    return seen
 
 
 @njit(cache=True)
@@ -145,8 +164,7 @@ def settled(volume, grid, others=()):
     for block, value in look(volume, seen.shape,
                              lambda block: (grid[block], normal[block]),
                              np.arange(-REACH, REACH + 1)):
-        for k, layer in enumerate(value):
-            seen[block] |= (layer > 0).astype(np.int64) << k
+        seen[block] = _bits(value)
     off = np.zeros(seen.shape, np.float32)
     free, room = _room(grid, normal, ()), _room(grid, normal, others)
     before = np.isfinite(_sheet(seen, off, 1.5, *free))

@@ -118,6 +118,8 @@ def pieces(fit, kept):
     for k in range(len(kept)):
         layer, number = kept.layer(k)
         across = np.flatnonzero(layer.axis[layer.first[:-1]] == 0)
+        if len(across) == 0:
+            continue
         middle = layer.middle()[across].astype(float)
         winding, by_fit, away = fit.at(middle)
         further = np.linalg.norm(np.diff(middle, axis=0, append=np.nan),

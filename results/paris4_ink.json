@@ -1,0 +1,92 @@
+{
+ "windings_20_20": {
+  "places": 319121,
+  "voxels from the windings, median": {
+   "the fit": 1.86,
+   "the settled fit": 0.3
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 85.4,
+   "within 6 voxels of the fit": 132.9,
+   "within 3 voxels of the settled fit": 103.1,
+   "within 6 voxels of the settled fit": 144.2,
+   "within 3 voxels of the windings": 110.3,
+   "within 6 voxels of the windings": 150.5
+  }
+ },
+ "windings_40_40": {
+  "places": 601993,
+  "voxels from the windings, median": {
+   "the fit": 1.76,
+   "the settled fit": 0.3
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 159.2,
+   "within 6 voxels of the fit": 236.7,
+   "within 3 voxels of the settled fit": 196.0,
+   "within 6 voxels of the settled fit": 253.6,
+   "within 3 voxels of the windings": 195.8,
+   "within 6 voxels of the windings": 252.3
+  }
+ },
+ "windings_60_60": {
+  "places": 886111,
+  "voxels from the windings, median": {
+   "the fit": 2.32,
+   "the settled fit": 0.53
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 219.5,
+   "within 6 voxels of the fit": 417.1,
+   "within 3 voxels of the settled fit": 263.7,
+   "within 6 voxels of the settled fit": 427.3,
+   "within 3 voxels of the windings": 279.5,
+   "within 6 voxels of the windings": 446.4
+  }
+ },
+ "windings_80_80": {
+  "places": 1188326,
+  "voxels from the windings, median": {
+   "the fit": 3.43,
+   "the settled fit": 0.91
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 153.0,
+   "within 6 voxels of the fit": 345.4,
+   "within 3 voxels of the settled fit": 215.6,
+   "within 6 voxels of the settled fit": 352.8,
+   "within 3 voxels of the windings": 254.8,
+   "within 6 voxels of the windings": 396.9
+  }
+ },
+ "windings_100_100": {
+  "places": 1184626,
+  "voxels from the windings, median": {
+   "the fit": 3.86,
+   "the settled fit": 0.9
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 175.9,
+   "within 6 voxels of the fit": 358.2,
+   "within 3 voxels of the settled fit": 227.4,
+   "within 6 voxels of the settled fit": 362.0,
+   "within 3 voxels of the windings": 254.7,
+   "within 6 voxels of the windings": 390.7
+  }
+ },
+ "windings_120_120": {
+  "places": 1114103,
+  "voxels from the windings, median": {
+   "the fit": 3.72,
+   "the settled fit": 1.87
+  },
+  "mm2 of ink in strokes": {
+   "within 3 voxels of the fit": 151.4,
+   "within 6 voxels of the fit": 320.3,
+   "within 3 voxels of the settled fit": 196.8,
+   "within 6 voxels of the settled fit": 345.4,
+   "within 3 voxels of the windings": 245.1,
+   "within 6 voxels of the windings": 396.2
+  }
+ }
+}

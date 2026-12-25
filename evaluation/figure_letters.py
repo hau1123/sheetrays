@@ -1,7 +1,7 @@
 """The same lines of text on a published segment and on windings that were laid
 flat without a fit, and how well the two readings agree.
 
-    sheetrays unroll KIT 26 27 --z 7000 9800 --out flat
+    sheetrays unroll KIT 24 25 --z 7000 9800 --out flat
     sheetrays layers flat SCAN.zarr/0 --out layers.zarr
     python read_ink.py layers.zarr reader-v4.pth --out ink.tif
     python figure_letters.py KIT flat ink.tif --out letters.jpg
@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 from PIL import Image
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import binary_closing, map_coordinates
 from scipy.spatial import cKDTree
 
 from figures import caption
@@ -82,6 +82,15 @@ def together(grid, other):
     return out
 
 
+def covered(at, shape):
+    """Which nodes of the other grid lie on a surface, by the rows and columns
+    ``at`` which its own nodes, some 20 voxels apart, have on that grid."""
+    out = np.zeros(shape, bool)
+    there = np.isfinite(at[0])
+    out[tuple(np.rint(p[there]).astype(int) for p in at)] = True
+    return binary_closing(np.pad(out, 8), np.ones((9, 9)))[8:-8, 8:-8]
+
+
 def lengths(place, pixels):
     """How long pieces of a surface of some 100 voxels, down and along it, are
     where they lie on another one: ``place`` is the (row, column) there, in
@@ -138,14 +147,18 @@ def main():
         "correlation of the readings within 8 voxels": round(
             float(np.corrcoef(one, two)[0, 1]), 3)}, indent=1))
 
-    # The part of the flat windings on which the published segment lies.
+    # Of the flat windings only what lies on the published segment is shown.
+    mask = Image.fromarray(covered(at, grid.shape[:2]))
+    ours = np.where(mask.resize(ours.shape[::-1]), ours, 0)
+    first, last = json.loads(
+        (a.flat / "meta.json").read_text())["uuid"].split("_")[1:]
     (top, bottom), (left, right) = (
         np.percentile(p, (2, 98)).astype(int) for p in place)
     parts = [caption(shown(ink), "published segment, refined by hand", 18),
              caption(shown(ours[max(top - 150, 0):bottom + 150,
                                 max(left - 150, 0):right + 150]),
-                     "windings 26 and 27 of sheetrays, no fit, no hand work",
-                     18)]
+                     f"windings {first} and {last} of sheetrays, no fit, no "
+                     "hand work", 18)]
     wide = max(part.width for part in parts)
     picture = Image.new("RGB", (wide, sum(p.height + 8 for p in parts) - 8),
                         "white")

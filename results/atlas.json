@@ -1,0 +1,79 @@
+{
+ "PHerc0125": {
+  "sheets": 1035,
+  "places": 10965,
+  "share_of_places": 0.8903784769721842,
+  "share_within_one": 0.9747378020975832,
+  "share_of_sheets_all": 0.49082125603864735,
+  "share_of_sheets_90_percent": 0.6483091787439613,
+  "median_turns": 0.034137343094819805,
+  "patches": 1038,
+  "on_a_strand": 0.8810211946050096
+ },
+ "PHerc0139": {
+  "sheets": 1178,
+  "places": 13591,
+  "share_of_places": 0.9560002943124126,
+  "share_within_one": 0.996321094842175,
+  "share_of_sheets_all": 0.7444821731748726,
+  "share_of_sheets_90_percent": 0.8548387096774194,
+  "median_turns": 0.04687329004925378,
+  "patches": 1178,
+  "on_a_strand": 0.9614459535936616
+ },
+ "PHerc0211": {
+  "sheets": 103,
+  "places": 1152,
+  "share_of_places": 0.9192708333333334,
+  "share_within_one": 0.9921875,
+  "share_of_sheets_all": 0.6310679611650486,
+  "share_of_sheets_90_percent": 0.7475728155339806,
+  "median_turns": 0.03185719366580597,
+  "patches": 103,
+  "on_a_strand": 0.9320388349514563
+ },
+ "PHerc0358": {
+  "sheets": 86,
+  "places": 945,
+  "share_of_places": 0.8613756613756614,
+  "share_within_one": 0.9798941798941799,
+  "share_of_sheets_all": 0.4418604651162791,
+  "share_of_sheets_90_percent": 0.627906976744186,
+  "median_turns": 0.021248938479712126,
+  "patches": 86,
+  "on_a_strand": 0.9156976744186046
+ },
+ "PHerc0813": {
+  "sheets": 569,
+  "places": 5601,
+  "share_of_places": 0.8507409391180146,
+  "share_within_one": 0.9496518478843063,
+  "share_of_sheets_all": 0.38312829525483305,
+  "share_of_sheets_90_percent": 0.5008787346221442,
+  "median_turns": 0.04559045727609762,
+  "patches": 580,
+  "on_a_strand": 0.8083333333333333
+ },
+ "PHerc0826": {
+  "sheets": 611,
+  "places": 6638,
+  "share_of_places": 0.9032841217234107,
+  "share_within_one": 0.9786080144621874,
+  "share_of_sheets_all": 0.5417348608837971,
+  "share_of_sheets_90_percent": 0.6873977086743044,
+  "median_turns": 0.036985566513787926,
+  "patches": 618,
+  "on_a_strand": 0.8971143473570659
+ },
+ "PHerc1203": {
+  "sheets": 807,
+  "places": 8475,
+  "share_of_places": 0.8999410029498525,
+  "share_within_one": 0.9771091445427729,
+  "share_of_sheets_all": 0.530359355638166,
+  "share_of_sheets_90_percent": 0.6654275092936803,
+  "median_turns": 0.05213445683047402,
+  "patches": 812,
+  "on_a_strand": 0.8707922824302134
+ }
+}

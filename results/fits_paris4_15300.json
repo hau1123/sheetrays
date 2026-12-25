@@ -34,33 +34,33 @@
  "patches": {
   "1 to 1 apart": {
    "pairs": 155,
-   "right": 0.8839,
-   "mean error": 0.02,
-   "spread": 0.3
+   "right": 0.9548,
+   "mean error": 0.01,
+   "spread": 0.25
   },
   "2 to 4 apart": {
    "pairs": 373,
-   "right": 0.7828,
-   "mean error": 0.02,
-   "spread": 0.43
+   "right": 0.8767,
+   "mean error": 0.0,
+   "spread": 0.33
   },
   "5 to 9 apart": {
    "pairs": 446,
-   "right": 0.7623,
+   "right": 0.8632,
    "mean error": 0.01,
-   "spread": 0.46
+   "spread": 0.32
   },
   "10 to 19 apart": {
    "pairs": 640,
-   "right": 0.7812,
-   "mean error": 0.0,
-   "spread": 0.41
+   "right": 0.8906,
+   "mean error": 0.04,
+   "spread": 0.31
   },
   "20 to 99 apart": {
    "pairs": 749,
-   "right": 0.773,
-   "mean error": -0.01,
-   "spread": 0.44
+   "right": 0.8652,
+   "mean error": 0.02,
+   "spread": 0.34
   }
  },
  "fibres": {

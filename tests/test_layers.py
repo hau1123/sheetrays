@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from sheetrays import cli, shell
+from sheetrays.paint import paint
 from sheetrays.volume import Volume
 
 RADIUS = 40.3
@@ -50,3 +51,21 @@ def test_layers_run_inward(volume, tmp_path, rows, columns):
     assert (stack[:, ~hole] > 0).all()
     off = stack[:, ~hole] - (RADIUS - np.arange(-5, 6))[:, None]
     assert abs(off).max() < 0.2 and abs(off.mean(1)).max() < 0.05
+
+
+def test_several_depths_are_painted_at_once(volume):
+    z, angle = np.mgrid[12:80:4, 0:4.2:4 / RADIUS]
+    grid = np.stack([z, AXIS + RADIUS * np.sin(angle),
+                     AXIS + RADIUS * np.cos(angle)], -1)
+    grid[5:8, 20:24] = np.nan
+    source = Volume(str(volume))
+    many = paint(source, grid, across=4, pixel=2, depth=(3, 1))
+    assert many.shape[0] == 2
+    for picture, depth in zip(many, (3, 1)):
+        alone = paint(source, grid, across=4, pixel=2, depth=depth)
+        assert np.array_equal(picture, alone)
+        # The largest value is the one furthest out, of the nearest voxel.
+        there = alone > 0
+        assert there.mean() > 0.9
+        off = alone[there] - RADIUS - depth
+        assert abs(off).max() < 0.75 and abs(off.mean()) < 0.1

@@ -1,0 +1,13 @@
+{
+ "places": 22420,
+ "within 2 voxels": 0.631,
+ "within 3 voxels": 0.774,
+ "within 4 voxels": 0.846,
+ "within 8 voxels": 0.93,
+ "lengths against those on the segment, 5th to 95th percentile": [
+  0.962,
+  1.009,
+  1.046
+ ],
+ "correlation of the readings within 8 voxels": 0.869
+}

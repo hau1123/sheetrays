@@ -30,12 +30,14 @@ class Window:
         self.volume, self.half, self.most = Volume(path), half, most
         self.unpacked = OrderedDict()
         # All chunks are fetched at once, and unpacked when they are needed.
+        # Here none is kept unpacked: together they are gigabytes.
         self.volume.kept = {}
         size = np.array(self.volume.chunks)
         corners = [np.rint(places) + (0, a, b)
                    for a in (-half, half - 1) for b in (-half, half - 1)]
         needed = np.unique(np.concatenate(corners).astype(int) // size, axis=0)
-        list(self.volume.pool.map(self.volume.chunk, map(tuple, needed)))
+        for _ in self.volume.pool.map(self.volume.chunk, map(tuple, needed)):
+            pass
 
     def _unpacked(self, index):
         if index not in self.unpacked:
