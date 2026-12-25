@@ -65,7 +65,7 @@ def published(scroll: str) -> tuple[str, str]:
         raise LookupError(
             f"{scroll}: {len(surfaces)} volumes of m7 surfaces and "
             f"{len(umbilici)} umbilici are published; pass --surfaces and "
-            "--umbilicus")
+            "--umbilicus, which sheetrays centre can find")
     for umbilicus in reversed(umbilici):
         for surface in reversed(surfaces):
             if scan_of(surface)[0] == number(umbilicus):
@@ -73,9 +73,41 @@ def published(scroll: str) -> tuple[str, str]:
     return surfaces[-1], umbilici[-1]
 
 
+def surfaces_in(scroll: str, scan: str | None) -> str:
+    """The m7 surfaces that were predicted on a scan, or the newest."""
+    found = [s for s in surfaces_of(scroll) if scan in (None, scan_of(s)[0])]
+    if not found:
+        raise LookupError(f"{scroll} has no m7 surfaces"
+                          + f" of scan {scan}" * bool(scan))
+    return found[-1]
+
+
+def drawn_in(umbilicus: str) -> str | None:
+    """The scan that a centre line says it belongs to."""
+    about = json.loads(load(umbilicus)).get("metadata", {})
+    volume = about.get("volume") or about.get("source_volume")
+    return volume and number(volume)
+
+
+def coarse(scroll: str, pixel: float, scan: str | None = None) -> tuple:
+    """(surfaces, scan, level, about): surfaces of a scroll, the newest if no
+    scan is named, and the scan that they were predicted on, both at the level
+    of the scan whose voxels are nearest to so many micrometres; and what is
+    known of it."""
+    found = surfaces_in(scroll, scan)
+    scan, level = scan_of(found)
+    about = volume_of(scroll, scan)
+    if not about:
+        raise LookupError(f"{scroll}: scan {scan}, which its surfaces were "
+                          "predicted on, is not published")
+    more = max(round(np.log2(pixel / about["voxel_size_um"])) - level, 0)
+    return (f"{found.rpartition('/')[0]}/{more}",
+            f"{about['volume']}{level + more}", level + more, about)
+
+
 def number(file: str) -> str:
     """The scan that a published file belongs to, from its name."""
-    return file.rstrip("/").rsplit("/", 1)[1].split("-")[0]
+    return file.rstrip("/").rsplit("/", 1)[-1].split("-")[0]
 
 
 def volume_of(scroll: str, scan: str) -> dict:

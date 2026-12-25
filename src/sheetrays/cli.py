@@ -11,9 +11,11 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from . import __version__, kit, numbering, shell, spiral, store, tracks
+from . import (__version__, centre, kit, numbering, shell, spiral, store,
+               tracks)
 from .across import evenly, settled
 from .count import HEIGHT, SHARE, SPACING, WIDTH
+from .faces import PIXEL
 from .flatten import evened
 from .frame import Frame
 from .gaps import Scan
@@ -229,6 +231,31 @@ def turn(a):
     oriented(source, seen)
 
 
+def middle(a):
+    if a.surfaces and a.volume:
+        found = centre.find(Volume(a.surfaces), Volume(a.volume), a.sections)
+        document = found.document(Frame.scaled(a.scale))
+    elif a.scroll:
+        try:
+            found, document = centre.of(a.scroll, a.sections, scan=a.scan)
+        except LookupError as error:
+            raise SystemExit(str(error))
+    else:
+        raise SystemExit("name a scroll, or give --surfaces and --volume")
+    points = document["control_points"]
+    for point, section in zip(points, found.sections):
+        print("z {z}: y {y}, x {x}, sheets on {score} of 100 sides, "
+              .format(**point) + f"{section.windings():.0f} windings")
+    if np.median([point["score"] for point in points]) < 70:
+        print("the sheets do not go round it: this may be a piece of a scroll "
+              "without its centre")
+    save(a.out, document)
+    seen = a.out.with_suffix(".png")
+    seen.write_bytes(centre.png(centre.picture(found.sections, found.line)))
+    print(f"wrote {a.out}, and {seen} to look at: the colours should go round "
+          "the centre")
+
+
 def track(a):
     facts = json.loads((a.kit / "facts.json").read_text())
     frame = Frame(facts["surfaces_to_fit_zyx"])
@@ -415,6 +442,28 @@ def main(argv=None):
     t.add_argument("--enough", type=float, default=kit.ENOUGH, help="stop "
                    "once the ways round conduct this well together")
     t.set_defaults(run=turn)
+
+    m = commands.add_parser("centre", help="find the centre line of a scroll "
+                            "that has none published, from its surfaces and "
+                            "the scan")
+    m.add_argument("scroll", nargs="?", help="scroll in the open-data bucket, "
+                   "such as PHerc1447")
+    m.add_argument("--scan", help="its number, such as 20250820131727, if "
+                   "surfaces were predicted on several scans of the scroll; "
+                   "otherwise the newest is taken")
+    m.add_argument("--surfaces", help="surface volume (zarr v2) with voxels "
+                   f"about {PIXEL:.0f} micrometres wide, instead of the "
+                   "published one")
+    m.add_argument("--volume", help="scan with the same voxels, 0 outside of "
+                   "the scroll")
+    m.add_argument("--scale", type=float, default=1.0, help="size of these "
+                   "voxels in those that the line is wanted in")
+    m.add_argument("--sections", type=int, default=centre.SECTIONS,
+                   help="heights at which to look")
+    m.add_argument("--out", type=Path, required=True, help="JSON file to "
+                   "write, in the format of the published ones; a picture to "
+                   "check it goes beside it")
+    m.set_defaults(run=middle)
 
     s = commands.add_parser("tracks", help="write surface tracks for a part "
                             "of a scroll that has a kit")

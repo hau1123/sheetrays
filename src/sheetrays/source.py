@@ -14,9 +14,10 @@ class Source:
     the surfaces to those of the volume a spiral will be fitted in.
 
     Published surfaces are fitted in the scan they were predicted on, at the
-    same level. If the centre line was drawn in another scan, that one is
-    taken, at the level with voxels of about the same size: the published
-    normals of the sheets are there as well.
+    same level. If the published centre line was drawn in another scan, that
+    one is taken, at the level with voxels of about the same size: the
+    published normals of the sheets are there as well. If a centre line is
+    given that says which scan it belongs to, the surfaces of that are taken.
     """
 
     def __init__(self, scroll=None, surfaces=None, umbilicus=None, scale=1.0,
@@ -26,10 +27,11 @@ class Source:
                 raise SystemExit(
                     "name a scroll, or give --surfaces and --umbilicus")
             try:
-                found = bucket.published(scroll) if not umbilicus \
-                    else (bucket.surfaces_of(scroll)[-1], None)
-            except (LookupError, IndexError) as error:
-                raise SystemExit(str(error) or f"{scroll} has no m7 surfaces")
+                found = bucket.published(scroll) if not umbilicus else (
+                    bucket.surfaces_in(scroll, bucket.drawn_in(umbilicus)),
+                    None)
+            except LookupError as error:
+                raise SystemExit(str(error))
         self.scroll = scroll
         self.surfaces = surfaces or found[0]
         self.umbilicus = umbilicus or found[1]
