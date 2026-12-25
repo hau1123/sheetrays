@@ -31,7 +31,7 @@ def traced(scroll, scan):
     """The grids (zyx in voxels of the scan) of the windings by number."""
     found = {}
     for segment in listing(f"{scroll}/segments/"):
-        name = re.search(r"-w(\d{3})/$", segment)
+        name = re.search(r"-w(\d{3})(_\d+)?/$", segment)
         for mesh in listing(segment + "mesh/") if name else ():
             if re.search(rf"-on-{scan}-[\d.]+um\.tifxyz/$", mesh):
                 found[int(name[1])] = sheet(mesh)

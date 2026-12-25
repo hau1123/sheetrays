@@ -56,10 +56,10 @@ def compared(scroll, folder, found_in):
     volume = Volume(surfaces, threads=16)
     down = Frame.scaled(2.0 ** -level)
     lines = {"sheetrays": Umbilicus(found)}
-    villa = json.loads((HERE / "cache" / "villa_umbilici" / f"{scroll}.json")
-                       .read_text())
-    lines |= {f"villa_{name}": Umbilicus.along(line)
-              for name, line in villa.items()}
+    villa = HERE / "cache" / "villa_umbilici" / f"{scroll}.json"
+    if villa.exists():       # PHerc. Paris 4 has no normal grids
+        lines |= {f"villa_{name}": Umbilicus.along(line)
+                  for name, line in json.loads(villa.read_text()).items()}
     who, drawn = drawn_line(scroll, about["scan"], folder)
     lines, drawn = {k: v.moved(down) for k, v in lines.items()}, \
         drawn.moved(down)

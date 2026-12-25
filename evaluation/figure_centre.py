@@ -2,18 +2,25 @@
 
     python figure_centre.py all SCROLL... --out centres.jpg
     python figure_centre.py steps SCROLL HEIGHT --out centre.jpg
+    python figure_centre.py against SCROLL... --drawn DROBKOV --out against.jpg
 
 ``all`` shows a section half way up of every scroll, in colours that say where
 the outer faces of the sheets look, with the centre that was found and, where
-there is one, the published one. ``steps`` shows how it is found.
+there is one, the published one. ``steps`` shows how it is found. ``against``
+shows the scan half way up, near the centre: a white cross where people drew
+it, a green ring where sheetrays finds it, an orange triangle where villa's
+estimator does by default and a yellow square with --uncrush 1.5 --zfit
+(villa_umbilicus.py comes first).
 """
 
 import argparse
+import json
 import pickle
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from compare_centres import drawn_line
 from figures import caption, grey, sheet_of
 from PIL import Image, ImageDraw
 from scipy.ndimage import zoom
@@ -26,6 +33,10 @@ from sheetrays.volume import Volume
 HERE = Path(__file__).parent
 FOUND_IN, CACHE = HERE.parent / "umbilici", HERE / "cache" / "centres"
 FOUND, DRAWN = (255, 255, 255), (255, 60, 60)
+OURS, VILLA, BEST = (90, 235, 120), (255, 140, 40), (255, 225, 60)
+#: The part that ``against`` shows is at least so wide, in millimetres, and
+#: its bar is so long.
+NEAR, BAR = 12, 2
 
 
 def colours(angle, sure):
@@ -55,6 +66,16 @@ def mark(image, place, colour, size, cross=False):
         out = size + (wide - 4) / 2
         pen.ellipse([x - out, y - out, x + out, y + out], outline=shade,
                     width=wide)
+
+
+def polygon(image, place, colour, size, corners):
+    """A mark with three or four corners."""
+    pen, turn = ImageDraw.Draw(image), np.pi / corners if corners == 4 else 0
+    angle = turn + 2 * np.pi * np.arange(corners + 2) / corners
+    points = [(place[1] + size * np.sin(a), place[0] - size * np.cos(a))
+              for a in angle]
+    for wide, shade in ((9, (0, 0, 0)), (4, colour)):
+        pen.line(points, fill=shade, width=wide, joint="curve")
 
 
 def key(image, size):
@@ -124,6 +145,40 @@ def tile(scroll, side):
     return caption(image, name, 26)
 
 
+def against(scroll, side, folder):
+    """The scan half way up, near the centre, with what all of them say."""
+    file = str(FOUND_IN / f"{scroll}.json")
+    _, scan, level, about = bucket.coarse(scroll, faces.PIXEL,
+                                          bucket.drawn_in(file))
+    villa = json.loads((HERE / "cache" / "villa_umbilici" / f"{scroll}.json")
+                       .read_text())
+    lines = [drawn_line(scroll, about["scan"], folder)[1], Umbilicus(file),
+             Umbilicus.along(villa["plain"]),
+             Umbilicus.along(villa["uncrush_zfit"])]
+    down = Frame.scaled(2.0 ** -level)
+    lines = [line.moved(down) for line in lines]
+    height = lines[0].line[[0, -1], 0].mean()
+    places = np.array([line(height) for line in lines])
+    pixel = about["voxel_size_um"] * 2 ** level / 1000
+    low, high = places.min(0), places.max(0)
+    wide = max(NEAR / pixel, 1.25 * (high - low).max())
+    corner = np.rint((low + high - wide) / 2).astype(int)
+    wide = int(np.ceil(wide))
+    plane = Volume(scan).read((int(height), *corner),
+                              (int(height) + 1, *(corner + wide)))[0]
+    image = grey(plane).resize((side, side), Image.LANCZOS)
+    drawn, ours, plain, best = (places - corner + 0.5) * side / wide
+    polygon(image, plain, VILLA, side / 26, 3)
+    polygon(image, best, BEST, side / 28, 4)
+    mark(image, ours, OURS, side / 34)
+    mark(image, drawn, FOUND, side / 60, cross=True)
+    pen, long = ImageDraw.Draw(image), BAR / pixel * side / wide
+    for grow, shade in ((2, (0, 0, 0)), (0, (255, 255, 255))):
+        pen.rectangle([14 - grow, side - 20 - grow, 14 + long + grow,
+                       side - 14 + grow], fill=shade)
+    return caption(image, scroll.replace("PHerc", "PHerc. "), 26)
+
+
 def steps(scroll, height, side):
     """One section: the scan, which way each cell of it seems to face, the
     same with its neighbourhood, and the windings that were counted."""
@@ -175,12 +230,18 @@ if __name__ == "__main__":
     one.add_argument("scroll")
     one.add_argument("height", type=float, help="in pixels of the sections")
     one.add_argument("--columns", type=int, default=2)
+    one = commands.add_parser("against")
+    one.add_argument("scrolls", nargs="+")
+    one.add_argument("--drawn", type=Path, help="folder with more lines")
+    one.add_argument("--columns", type=int, default=3)
     for one in commands.choices.values():
         one.add_argument("--out", type=Path, required=True)
         one.add_argument("--side", type=int, default=480)
     a = parser.parse_args()
     if a.command == "all":
         images = [tile(scroll, a.side) for scroll in a.scrolls]
+    elif a.command == "against":
+        images = [against(scroll, a.side, a.drawn) for scroll in a.scrolls]
     else:
         images = steps(a.scroll, a.height, a.side)
     sheet_of(images, a.columns).save(a.out, quality=88)
