@@ -41,7 +41,7 @@ What that is good for, measured against what people traced and counted:
   strokes that hold together. `sheetrays settle` moves the published fit onto its sheets and
   makes it 1.3 times as much there.
 - **Letters without hand work.** On two windings of PHerc. 0211 that one command laid flat in less
-  than a minute, a public ink model reads the same three lines, as clearly, as on the
+  than a minute, a public ink model reads the same three lines as clearly as on the
   published segment, which took a fit and work by hand.
 - **villa's fitter gets further than with the published inputs.** On 200 sections of PHerc. Paris 4 it
   was given either the team's own rays and fibre traces, or the rays, patches and marks
@@ -143,11 +143,11 @@ for ink detection.
 
 *PHerc. Paris 4 at z 8,879, 2.9 mm across. White dots are where people counted the
 windings, one further from dot to dot. Coloured lines are surfaces in cross-section,
-with the same colour for the same winding, counted from the dot in the middle. Top:
-the scan; what villa's `fit_spiral.py` finds from the published normals alone; and
-from the normals, the team's own rays (the winding model) and all of its fibre traces
-in this part of the scroll. Bottom: the same fitter with the rays, patches and marks
-of sheetrays; the published full fit; and windings that sheetrays laid flat without
+with the same colour for the same winding, counted from the dot in the middle. First row:
+the scan, and what villa's `fit_spiral.py` finds from the published normals alone. Second
+row: what it finds when it is also given the team's own rays (the winding model) and all of
+its fibre traces in this part of the scroll, or the rays, patches and marks of sheetrays
+instead. Third row: the published full fit, and windings that sheetrays laid flat without
 any fit.*
 
 How often has the fitted spiral the right number of windings between two places that
@@ -329,7 +329,7 @@ sheets as one, and only the weight of the papyrus tells.
 **Six scrolls with no windings to compare with.** [ATLAS-15k](https://huggingface.co/datasets/Qualzz20/ATLAS-15k)
 by Samir Lerognon holds pieces of single sheets, some 4 mm wide, that were traced in 28
 scrolls. Nobody knows on which winding they are, but each is on one. Twelve places
-on every piece:
+on every piece, with PHerc. 0139 for comparison:
 
 | Scroll | Pieces of sheet | Places checked | With the number of the piece | At most one off |
 | --- | ---: | ---: | ---: | ---: |
