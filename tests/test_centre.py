@@ -93,9 +93,9 @@ def test_centre_command(tmp_path, capsys, half):
         z = (point["z"] + 0.5) / 4 - 0.5
         off = (line(point["z"]) + 0.5) / 4 - 0.5 - centre(z)
         assert np.hypot(1.6 * off[0], off[1]) < (3 if half else 1.5) * PITCH
-    score = np.median([point["score"] for point in points])
-    assert 45 < score < 75 if half else score == 100
-    assert ("without its centre" in capsys.readouterr().out) == half
+    assert min(point["score"] for point in points) > 90
+    told = capsys.readouterr().out
+    assert ("without its centre" in told) == half and "trust" not in told
     assert (tmp_path / "line.png").read_bytes().startswith(b"\x89PNG")
 
 
@@ -118,6 +118,22 @@ def test_build_looks_for_a_centre_if_none_is_published(tmp_path, monkeypatch):
         file = cli.centre_for("B", tmp_path / "B")
         assert Umbilicus(file).line.round().tolist() == [[8, 180, 160]]
     assert asked == ["B"]
+
+
+def test_the_score_says_how_many_sheets_face_away(tmp_path, capsys):
+    y, x = np.mgrid[:40, :40] - 19.5
+    away, around = np.arctan2(y, x), 30 - np.hypot(y, x)
+    around[around < 11] = np.nan
+    at = [0.0, 20 * CELL - 0.5, 20 * CELL - 0.5]
+    scores = []
+    for angle in (away, away + np.pi, np.zeros((40, 40))):
+        found = Centre(np.array([at]),
+                       [Section(0.0, around, angle, np.ones((40, 40)))])
+        document = found.document(Frame.scaled(1))
+        cli.write_centre(found, document, tmp_path / "line.json")
+        scores.append(document["control_points"][0]["score"])
+        assert ("trust" in capsys.readouterr().out) == (scores[-1] < 80)
+    assert scores[:2] == [100, 0] and 45 <= scores[2] <= 55
 
 
 def test_an_empty_volume_has_no_centre(tmp_path):

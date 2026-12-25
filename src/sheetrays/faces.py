@@ -3,8 +3,8 @@
 Surfaces are predicted on the recto, the face that was written on and looks to
 the middle of the scroll. The scan is not the same on both sides of it: just
 inside there is mostly a gap, just outside there is papyrus. At a single place
-that says little, for sheets touch and fibres come and go: it is right at 53 to
-65 of 100 places. But it is a slight lean to the same side everywhere, so that
+that says little, for sheets touch and fibres come and go: it is right at 54 to
+66 of 100 places. But it is a slight lean to the same side everywhere, so that
 over a few hundred places of a neighbourhood it is hardly ever wrong. No model
 is needed for it but fourteen weights, and those that were learnt on three
 scrolls serve the others as well.

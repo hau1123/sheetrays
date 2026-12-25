@@ -37,6 +37,9 @@ BEYOND = 1.05
 NEAR = 40
 #: Patches are cut from slabs of the scroll that are so many voxels high.
 SLAB = 960
+#: A centre line is to be looked at with care if fewer than so many of 100
+#: sheets face away from it.
+TRUSTED = 80
 
 
 def build(a):
@@ -250,9 +253,13 @@ def middle(a):
 def write_centre(found, document, file):
     points = document["control_points"]
     for point, section in zip(points, found.sections):
-        print("z {z}: y {y}, x {x}, sheets on {score} of 100 sides, "
+        print("z {z}: y {y}, x {x}, {score} of 100 sheets face away from it, "
               .format(**point) + f"{section.windings():.0f} windings")
-    if np.median([point["score"] for point in points]) < 70:
+    if np.mean([point["score"] for point in points]) < TRUSTED:
+        print("at many places it is not seen well which way the sheets face, "
+              "so look at the picture before you trust this line")
+    if np.median([section.sides(place) for section, place
+                  in zip(found.sections, found.line[:, 1:])]) < 0.7:
         print("the sheets do not go round it: this may be a piece of a scroll "
               "without its centre")
     save(file, document)

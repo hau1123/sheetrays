@@ -45,6 +45,8 @@ FAR = 60.0
 #: Windings that must lie between the centre and the rim for that side of the
 #: scroll to count as there, and the number of sides that are looked at.
 LEAST, SIDES = 3, 72
+#: Nearer to the line than so many cells it is not asked which way sheets face.
+NEAR = 6
 #: In the picture: sections in a row and in all, about how many pixels one is
 #: wide, and windings from one ring to the next.
 ACROSS, SHOWN, WIDTH, RINGS = 4, 12, 600, 10
@@ -66,6 +68,17 @@ class Section:
         inside = ~np.isnan(self.around)
         rim = inside & binary_dilation(~inside, iterations=3)
         return float(np.nanmax(self.around) - np.median(self.around[rim]))
+
+    def away(self, place) -> float:
+        """Share of the sheets that face away from a place (yx, in pixels),
+        where it is known which way they face: nearly all of them if they go
+        round it, and a half by chance."""
+        y, x = (np.arange(n) - ((at + 0.5) / CELL - 0.5)
+                for n, at in zip(self.around.shape, place))
+        out = np.cos(self.angle - np.arctan2(y[:, None], x)) > 0
+        known = np.where(np.isnan(self.around)
+                         | (np.hypot(y[:, None], x) < NEAR), 0, self.sure)
+        return float((known * out).sum() / max(known.sum(), 1e-6))
 
     def sides(self, place) -> float:
         """Share of the sides on which windings lie between a place (yx, in
@@ -205,10 +218,10 @@ class Centre:
 
     def document(self, frame, **about) -> dict:
         """The line in the format of the published ones, in the voxels that
-        ``frame`` leads to. The score of a point says on how many of 100
-        sides windings are seen."""
+        ``frame`` leads to. The score of a point says how many of 100 sheets
+        around it face away from it."""
         points = np.rint(frame.points(self.line)).astype(int).tolist()
-        scores = [round(100 * section.sides(place)) for section, place
+        scores = [round(100 * section.away(place)) for section, place
                   in zip(self.sections, self.line[:, 1:])]
         now = datetime.datetime.now(datetime.timezone.utc)
         return {
