@@ -14,7 +14,7 @@ papyrus goes where.*
 
 ```bash
 pip install git+https://github.com/hau1123/sheetrays
-sheetrays build PHerc0332 --out kits/PHerc0332           # number every sheet of a scroll, this one in 7 minutes
+sheetrays build PHerc0332 --out kits/PHerc0332           # number every sheet, here in 7 minutes
 sheetrays unroll kits/PHerc0332 29 30 --out flat         # lay two windings flat
 sheetrays patches kits/PHerc0332 --z 5000 5200 --out cut # numbered patches for the fitter
 sheetrays settle kits/PHerc0332 w042 w043 --out settled  # move fitted windings onto their sheets
@@ -421,9 +421,9 @@ To look for ink on them:
 
 ```bash
 sheetrays unroll kits/PHerc0211 24 25 --z 7000 9800 --out flat
-sheetrays layers flat SCAN.zarr/0 --out layers.zarr   # the scan in 21 layers about the surface
-python -m vesuvius.ink_detection.inference.infer layers.zarr MODEL.pth ink.tif   # villa's program
-VILLA=villa python evaluation/read_ink.py layers.zarr MODEL.pth --out ink.tif    # without a GPU
+sheetrays layers flat SCAN.zarr/0 --out layers.zarr  # the scan in 21 layers about the surface
+python -m vesuvius.ink_detection.inference.infer layers.zarr MODEL.pth ink.tif  # villa's program
+VILLA=villa python evaluation/read_ink.py layers.zarr MODEL.pth --out ink.tif   # without a GPU
 ```
 
 The layers run from the outside in, as they do in the published segments, on which the
@@ -447,7 +447,8 @@ python paris4_map.py ../kits/PHercParis4 --out ../results/paris4_map.json
 for n in 20 40 60 80 100 120; do sheetrays unroll ../kits/PHercParis4 $n $n --out flat_$n; done
 python paris4_ink.py ../kits/PHercParis4 flat_* --out ../results/paris4_ink.json
 sheetrays unroll ../kits/PHercParis4 82 83 --out flat_82_83
-python paris4_ink.py ../kits/PHercParis4 flat_82_83 --picture ../docs/ink.jpg --part 420 1500 3800 6200
+python paris4_ink.py ../kits/PHercParis4 flat_82_83 --picture ../docs/ink.jpg \
+    --part 420 1500 3800 6200
 sheetrays build PHerc0139 --out ../kits/PHerc0139
 python pherc0139_whole.py ../kits/PHerc0139 --out ../results/pherc0139_whole.json
 python pherc0139_flat.py ../kits/PHerc0139 --out ../results/pherc0139_flat.json
