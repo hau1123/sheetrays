@@ -74,10 +74,10 @@ def main():
     for begin in range(*a.z, SECTIONS):
         end = min(begin + SECTIONS, a.z[1])
         here = places[(places[:, 0] >= begin + 16) & (places[:, 0] < end - 16)]
-        rough = evened(Unrolled(lines, windings, FIRST, LAST, begin, end,
-                                renumbered).points(), SPACING)
-        for name, strip in zip(found, (rough, settled(surfaces, rough)[0])):
-            off = away(here, strip)
+        strip = Unrolled(lines, windings, FIRST, LAST, begin, end, renumbered)
+        rough = evened(strip.points(), SPACING, strip.once)
+        for name, grid in zip(found, (rough, settled(surfaces, rough)[0])):
+            off = away(here, grid)
             found[name].append(off)
             print(f"z {begin} to {end}, {name}: {(off < 4).mean():.1%} of "
                   f"{len(here)} within 4 voxels", flush=True)

@@ -70,3 +70,12 @@ def test_a_tear_does_not_stretch_the_rest():
     assert abs(np.median(left) / STEP - 1) < 0.02
     # The sheet outside it is longer by as much as it lies further out.
     assert abs(np.median(right) / STEP - 760 / 700) < 0.03
+
+
+def test_rows_stay_level_over_many_windings():
+    # Columns run at a slant to the rows, as on a scroll that was twisted.
+    row, column = np.mgrid[:40, :3000].astype(float)
+    grid = sheet(STEP * row, STEP * (column + 0.2 * row))
+    place = plane(grid, STEP, winding=550)
+    assert abs(place[..., 0] - STEP * row).max() < STEP
+    assert len(evened(grid, STEP, 550)) < 43

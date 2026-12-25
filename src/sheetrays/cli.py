@@ -261,7 +261,7 @@ def unroll(a):
     lines, windings, frame, renumbered, begin, end = opened(a)
     first, last = a.windings[0], a.windings[-1]
     strip = Unrolled(lines, windings, first, last, begin, end, renumbered)
-    places, on = evened(strip.points(), STEP), strip.shown()
+    places, on = evened(strip.points(), STEP, strip.once), strip.shown()
     if not a.rough:
         surfaces = json.loads((a.kit / "facts.json").read_text())["surfaces"]
         places, on, _ = settled(Volume(surfaces), places)

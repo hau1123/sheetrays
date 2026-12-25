@@ -10,7 +10,7 @@ The plane is made as rigid as possible (Sorkine and Alexa, As-rigid-as-possible
 surface modeling, 2007): by turns, every piece of the strip is turned to where
 it lies in the plane, and then all pieces are put together with the least
 error. That is a Poisson equation on a grid, and cosine transforms solve it at
-once.
+once. Over a whole winding the rows stay level, as they are on the scroll.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ BLUR = 1.5
 #: Where nodes are more than so many steps apart the strip is torn: no length
 #: is taken for longer, and the longer it is, the less it counts.
 TORN = 3.0
+#: So many nodes of the new grid are found at a time.
+NODES = 1 << 19
 #: The plane is found on ever finer grids: every how many nodes, how often.
 LEVELS = (16, 60), (8, 30), (4, 15), (2, 6)
 
@@ -67,9 +69,10 @@ def _joined(down, along):
     return idctn(pull, axes=(0, 1), norm="ortho")
 
 
-def _turned(place, matrix, sure, step):
+def _turned(place, matrix, sure, step, winding):
     """The plane once more, with every piece turned to where it lies in it.
-    What is not ``sure`` stays more as it is."""
+    What is not ``sure`` stays more as it is, and over ``winding`` nodes and
+    more the rows stay level."""
     a, b, c = matrix
     down, along = np.gradient(place, axis=(0, 1))
     right = down[..., 0] * a + (along[..., 0] + down[..., 1]) * b \
@@ -77,10 +80,8 @@ def _turned(place, matrix, sure, step):
     left = down[..., 1] * a + (along[..., 1] - down[..., 0]) * b \
         - along[..., 0] * c
     angle = np.arctan2(left, right)
-    # The sheet was rolled up as a straight strip: no part of its length is
-    # turned as a whole.
-    whole = [gaussian_filter1d(k.sum(0), len(place) / 4, mode="nearest")
-             for k in (sure * angle, sure)]
+    whole = [gaussian_filter1d(k.sum(0), winding / 2, mode="nearest")
+             for k in (sure * (angle - np.arctan2(b, c)), sure)]
     angle -= whole[0] / np.maximum(whole[1], 1e-6)
     right, left = np.cos(angle), np.sin(angle)
     turned = (np.stack([right * a - left * b, left * a + right * b], -1),
@@ -100,13 +101,15 @@ def _finer(place, shape, times, step):
         for k in (0, 1)], -1).astype(np.float32)
 
 
-def plane(grid, step):
+def plane(grid, step, winding=None):
     """A place on a plane, (down, along) in voxels, for every node of a
-    surface whose rows and columns are meant to be ``step`` apart."""
+    surface whose rows and columns are meant to be ``step`` apart. A winding
+    has so many columns, or as many as there are."""
     matrix, most, _ = stretch(grid, step)
     torn = np.minimum(TORN / most, 1)
     matrix, sure = matrix * torn, torn ** 4
     shape = grid.shape[:2]
+    winding = winding or shape[1]
     place, before = np.zeros((1, 1, 2), np.float32), max(shape)
     for every, turns in LEVELS:
         # Each node stands for those around it.
@@ -116,21 +119,20 @@ def plane(grid, step):
                          [some] for k in matrix]) / np.maximum(share, 1e-6)
         place = _finer(place, share.shape, before / every, step * every)
         for _ in range(turns):
-            place = _turned(place, part, share, step * every)
+            place = _turned(place, part, share, step * every, winding / every)
         before = every
     place = _finer(place, shape, before, step)
-    # As a whole it is not turned.
-    down, along = (np.gradient(place, axis=k).mean((0, 1)) for k in (0, 1))
-    turn = np.arctan2(down[1] - along[0], down[0] + along[1])
-    place = place @ np.array([[np.cos(turn), -np.sin(turn)],
-                              [np.sin(turn), np.cos(turn)]], np.float32)
+    along = np.gradient(place, axis=1).mean((0, 1))
+    turn = np.arctan2(along[0], along[1])
+    place = place @ np.array([[np.cos(turn), np.sin(turn)],
+                              [-np.sin(turn), np.cos(turn)]], np.float32)
     return place - place.min((0, 1))
 
 
-def evened(grid, step):
+def evened(grid, step, winding=None):
     """A surface cut again, with rows and columns ``step`` voxels apart on the
-    sheet itself, and nan beyond its edges."""
-    place = plane(grid, step)
+    sheet itself, and nan beyond its edges. A winding has so many columns."""
+    place = plane(grid, step, winding)
     shape = np.array(grid.shape[:2])
     down, along = np.gradient(place, axis=(0, 1))
 
@@ -144,8 +146,9 @@ def evened(grid, step):
     few = 4
     tree = cKDTree(place[::few, ::few].reshape(-1, 2))
     wide = len(range(0, shape[1], few))
-    for first in range(0, size[0], 256):
-        rows = np.arange(first, min(first + 256, size[0]))
+    few_rows = max(NODES // size[1], 1)
+    for first in range(0, size[0], few_rows):
+        rows = np.arange(first, min(first + few_rows, size[0]))
         want = np.stack(np.meshgrid(rows, np.arange(size[1]), indexing="ij")
                         ).reshape(2, -1) * float(step)
         _, near = tree.query(want.T)

@@ -66,6 +66,8 @@ class Unrolled:
             self.radius = self._guess(windings, self.heights, self.turn)
             #: How many voxels of strands there are at each place.
             self.seen = self._drawn(*found)
+        #: So many columns go once round, in the mean.
+        self.once = len(self.turn) / (self.turn[-1] - self.turn[0])
         #: How far along the sheet each column is, in windings of the fitter.
         self.along = first + self.turn - start if self.sense < 0 \
             else last + 1 - (self.turn - start)
