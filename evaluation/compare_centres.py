@@ -27,22 +27,18 @@ from sheetrays.volume import Volume
 HERE = Path(__file__).parent
 
 
-def drawn_lines(scroll, scan, folder):
-    """Name and line, in the voxels of the scan, of all that people drew."""
-
-    def moved(file, number):
-        way = Frame.scaled(1)
-        if number != scan:
-            way = bucket.registration(scroll, number, scan)
-        return Umbilicus(file).moved(way)
-
-    published = bucket.umbilici_of(scroll)
-    if published:
-        yield "published", moved(published[-1], bucket.number(published[-1]))
-    own = folder and folder / f"{scroll}_umbilicus.json"
-    if own and own.exists():
-        volume = json.loads(own.read_text())["metadata"]["source_volume"]
-        yield "Drobkov", moved(str(own), bucket.number(volume))
+def drawn_line(scroll, scan, folder):
+    """Who drew the centre line of a scroll, and the line in the voxels of the
+    scan. Where both did, the published line is Drobkov's."""
+    who, file = "published", (bucket.umbilici_of(scroll) or [None])[-1]
+    if file:
+        drawn_in = bucket.number(file)
+    else:
+        who, file = "Drobkov", str(folder / f"{scroll}_umbilicus.json")
+        drawn_in = bucket.drawn_in(file)
+    way = Frame.scaled(1) if drawn_in == scan \
+        else bucket.registration(scroll, drawn_in, scan)
+    return who, Umbilicus(file).moved(way)
 
 
 def crossed(plane, one, other):
@@ -64,37 +60,30 @@ def compared(scroll, folder, found_in):
                        .read_text())
     lines |= {f"villa_{name}": Umbilicus.along(line)
               for name, line in villa.items()}
-    drawn = dict(drawn_lines(scroll, about["scan"], folder))
-    if len(drawn) > 1:
-        lines["Drobkov"] = drawn["Drobkov"]
-    lines, drawn = ({name: line.moved(down) for name, line in some.items()}
-                    for some in (lines, drawn))
+    who, drawn = drawn_line(scroll, about["scan"], folder)
+    lines, drawn = {k: v.moved(down) for k, v in lines.items()}, \
+        drawn.moved(down)
     heights = lines["sheetrays"].line[:, 0]
+    heights = heights[(heights >= drawn.line[0, 0])
+                      & (heights <= drawn.line[-1, 0])]
 
     def at(z):
-        """Distance and sheets from each drawn line to all others."""
-        places = {name: line(z) for name, line in (lines | drawn).items()}
-        there = np.array(list(places.values()))
-        low = np.maximum(there.min(0).astype(int) - 2, 0)
-        high = np.minimum(there.max(0).astype(int) + 3, volume.shape[1:])
+        """Distance and sheets from the drawn line to all others."""
+        places = np.array([line(z) for line in (drawn, *lines.values())])
+        low = np.maximum(places.min(0).astype(int) - 2, 0)
+        high = np.minimum(places.max(0).astype(int) + 3, volume.shape[1:])
         plane = volume.read((int(z), *low), (int(z) + 1, *high))[0] > 0
-        return {truth: {name: (
-            np.hypot(*(places[name] - places[truth])),
-            crossed(plane, places[name] - low, places[truth] - low))
-            for name in lines if name != truth}
-            for truth, line in drawn.items()
-            if line.line[0, 0] <= z <= line.line[-1, 0]}
+        return [(np.hypot(*(place - places[0])),
+                 crossed(plane, place - low, places[0] - low))
+                for place in places[1:]]
 
     with ThreadPoolExecutor(8) as pool:
-        rows = list(pool.map(at, heights))
-    pixel = about["voxel_size_um"] * 2 ** level / 1000
-    out = {}
-    for truth in drawn:
-        there = [row[truth] for row in rows if truth in row]
-        out[truth] = {"heights": len(there)} | {name: {
-            "mm": [round(float(row[name][0] * pixel), 2) for row in there],
-            "sheets": [row[name][1] for row in there]} for name in there[0]}
-    return out
+        mm, sheets = np.array(list(pool.map(at, heights))).transpose(2, 1, 0)
+    mm *= about["voxel_size_um"] * 2 ** level / 1000
+    return {"drawn_by": who, "heights": len(heights)} | {
+        name: {"mm": mm[k].round(2).tolist(),
+               "sheets": sheets[k].astype(int).tolist()}
+        for k, name in enumerate(lines)}
 
 
 def told(one):
@@ -115,10 +104,8 @@ if __name__ == "__main__":
     results = {}
     for scroll in a.scrolls:
         results[scroll] = one = compared(scroll, a.drawn, a.found)
-        for truth, lines in one.items():
-            for name, line in lines.items():
-                if name != "heights":
-                    print(f"{scroll:11} {truth:9} {name:20}", told(line),
-                          flush=True)
+        for name, line in one.items():
+            if name not in ("drawn_by", "heights"):
+                print(f"{scroll:11} {name:20}", told(line), flush=True)
     if a.out:
         a.out.write_text(json.dumps(results) + "\n")

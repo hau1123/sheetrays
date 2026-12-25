@@ -28,8 +28,12 @@ LEARN = "PHerc0139", "PHerc0332", "PHercParis4"
 OTHERS = ("PHerc0125", "PHerc0211", "PHerc0358", "PHerc0800", "PHerc0813",
           "PHerc0826", "PHerc1203", "PHerc1451", "PHercMANB")
 REACH = len(faces.WEIGHTS)
-#: Planes of a scroll, and one in so many pixels of sheets that is looked at.
-PLANES, EVERY = 6, 7
+#: Heights of a scroll, squares that are read at each of them, their side in
+#: pixels and what is left out along it, and one in so many pixels of sheets
+#: that is looked at.
+HEIGHTS, SQUARES, SIDE, EDGE, EVERY = 24, 12, 256, REACH + 2, 5
+#: The scans are published at levels up to this one.
+COARSEST = 5
 #: Sheets that run more straight to the centre than this say little about it.
 ACROSS = 0.8
 
@@ -45,31 +49,52 @@ def centre_line(scroll, scan):
 
 def profiles(scroll):
     """(n, 2 * REACH + 1) values of the scan across the sheets, from inside
-    to outside."""
+    to outside, in squares that lie anywhere in the scroll."""
     surfaces, scan, level, about = bucket.coarse(scroll, faces.PIXEL)
     line = centre_line(scroll, about["scan"])
     line = line.moved(Frame.scaled(2.0 ** -level))
+    # Where the scroll is, from the scan at a coarser level.
+    coarse = min(level + 3, COARSEST)
+    wide = 2 ** (coarse - level)
+    small = Volume(f"{scan.rsplit('/', 1)[0]}/{coarse}", threads=16)
     surfaces, scan = Volume(surfaces, threads=16), Volume(scan, threads=16)
-    shape = np.minimum(surfaces.shape, scan.shape)
     steps = np.arange(-REACH, REACH + 1)[:, None]
 
-    def plane(z):
-        box = (z, 0, 0), (z + 1, *shape[1:])
+    def squares(z):
+        plane = small.read((z // wide, 0, 0),
+                           (z // wide + 1, *small.shape[1:]))[0]
+        n = SIDE // wide
+        rows, columns = (v // n for v in plane.shape)
+        full = (plane[:rows * n, :columns * n] > 0).reshape(
+            rows, n, columns, n).mean((1, 3)) > 0.9
+        found = np.argwhere(full) * SIDE
+        random = np.random.default_rng(z)
+        return [(z, *corner)
+                for corner in random.permutation(found)[:SQUARES].tolist()]
+
+    def square(corner):
+        z, *low = corner
+        box = (z, *low), (z + 1, *(v + SIDE for v in low))
         sheet, grey = surfaces.read(*box)[0] > 0, scan.read(*box)[0]
         cosine, sine = faces.across(sheet)
-        y, x = (v[::EVERY] for v in np.nonzero(sheet & (grey > 0)))
+        inner = np.zeros(sheet.shape, bool)
+        inner[EDGE:-EDGE, EDGE:-EDGE] = True
+        y, x = (v[::EVERY] for v in np.nonzero(sheet & (grey > 0) & inner))
         angle = 0.5 * np.arctan2(sine[y, x], cosine[y, x])
         up, right = np.sin(angle), np.cos(angle)
-        out = np.stack([y, x], 1) - line(z)
+        out = np.stack([y, x], 1) + low - line(z)
         out = (out[:, 0] * up + out[:, 1] * right) / np.hypot(*out.T)
         values = map_coordinates(grey.astype(np.float32), [
             y + steps * up * np.sign(out), x + steps * right * np.sign(out)],
             order=1).T
         return values[(abs(out) > ACROSS) & (values > 0).all(1)]
 
-    heights = np.linspace(0.08, 0.92, PLANES) * shape[0]
-    with ThreadPoolExecutor(4) as pool:
-        return np.concatenate(list(pool.map(plane, heights.astype(int))))
+    shape = np.minimum(surfaces.shape, scan.shape)
+    heights = (np.linspace(0.08, 0.92, HEIGHTS) * shape[0]).astype(int)
+    with ThreadPoolExecutor(8) as pool:
+        corners = [c for some in pool.map(squares, heights) for c in some
+                   if all(v + SIDE <= n for v, n in zip(c[1:], shape[1:]))]
+        return np.concatenate(list(pool.map(square, corners)))
 
 
 def learnt(many):

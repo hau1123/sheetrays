@@ -153,14 +153,13 @@ def overview(folder, side):
 
 
 def sheet_of(tiles, columns, gap=6):
-    side = tiles[0].width
+    wide, high = tiles[0].width + gap, tiles[0].height + gap
     rows = -(-len(tiles) // columns)
     across = min(columns, len(tiles))
-    out = Image.new("RGB", (across * (side + gap) - gap,
-                            rows * (side + gap) - gap), (255, 255, 255))
+    out = Image.new("RGB", (across * wide - gap, rows * high - gap),
+                    (255, 255, 255))
     for n, tile in enumerate(tiles):
-        out.paste(tile, ((n % columns) * (side + gap),
-                         (n // columns) * (side + gap)))
+        out.paste(tile, (n % columns * wide, n // columns * high))
     return out
 
 

@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-from . import (__version__, centre, kit, numbering, shell, spiral, store,
-               tracks)
+from . import (__version__, bucket, centre, kit, numbering, shell, spiral,
+               store, tracks)
 from .across import evenly, settled
 from .count import HEIGHT, SHARE, SPACING, WIDTH
 from .faces import PIXEL
@@ -40,6 +40,8 @@ SLAB = 960
 
 
 def build(a):
+    if a.scroll and not (a.surfaces or a.umbilicus):
+        a.umbilicus = centre_for(a.scroll, a.out)
     source = Source(a.scroll, a.surfaces, a.umbilicus, a.scale, a.voxel_size)
     volume, centre, frame = source.volume, source.centre, source.frame
     layers = kit.layers_of(volume, a.z_begin, a.z_end, a.every)
@@ -242,6 +244,10 @@ def middle(a):
             raise SystemExit(str(error))
     else:
         raise SystemExit("name a scroll, or give --surfaces and --volume")
+    write_centre(found, document, a.out)
+
+
+def write_centre(found, document, file):
     points = document["control_points"]
     for point, section in zip(points, found.sections):
         print("z {z}: y {y}, x {x}, sheets on {score} of 100 sides, "
@@ -249,11 +255,25 @@ def middle(a):
     if np.median([point["score"] for point in points]) < 70:
         print("the sheets do not go round it: this may be a piece of a scroll "
               "without its centre")
-    save(a.out, document)
-    seen = a.out.with_suffix(".png")
+    save(file, document)
+    seen = file.with_suffix(".png")
     seen.write_bytes(centre.png(centre.picture(found.sections, found.line)))
-    print(f"wrote {a.out}, and {seen} to look at: the colours should go round "
-          "the centre")
+    print(f"wrote {file}, and {seen} to look at: the colours should go round "
+          "the centre", flush=True)
+
+
+def centre_for(scroll, folder):
+    """The file of a centre line that is found for a scroll, if none is
+    published."""
+    if bucket.umbilici_of(scroll) or not bucket.surfaces_of(scroll):
+        return None
+    file = folder / "centre.json"
+    if not file.is_file():
+        print(f"no centre line of {scroll} is published, so one is looked for",
+              flush=True)
+        folder.mkdir(parents=True, exist_ok=True)
+        write_centre(*centre.of(scroll), file)
+    return str(file)
 
 
 def track(a):
@@ -416,7 +436,8 @@ def main(argv=None):
     source.add_argument("--surfaces", help="surface volume (zarr v2), instead "
                         "of the published one")
     source.add_argument("--umbilicus", help="centre line in villa's JSON "
-                        "format, instead of the published one")
+                        "format, instead of the published one; build finds "
+                        "one by itself if there is none")
     source.add_argument("--z-begin", type=int, default=0)
     source.add_argument("--z-end", type=int)
 

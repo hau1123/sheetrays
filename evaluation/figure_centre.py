@@ -57,6 +57,15 @@ def mark(image, place, colour, size, cross=False):
                     width=wide)
 
 
+def key(image, size):
+    """A ring that says which colour stands for which direction."""
+    y, x = np.mgrid[-size:size + 1, -size:size + 1]
+    away = np.hypot(y, x)
+    ring = colours(np.arctan2(y, x), (away > 0.6 * size) & (away <= size))
+    at = 14, image.height - 2 * size - 15
+    image.paste(Image.fromarray(ring), at)
+
+
 def square(inside):
     """Corner and width of the square round what is shown, in cells."""
     low, high = (np.array([f(w) for w in np.nonzero(inside)], float)
@@ -143,6 +152,11 @@ def steps(scroll, height, side):
               window.image(alone, smooth=False), window.image(joint),
               wheel(section, window)]
     mark(images[-1], window.place(found.line[k, 1:]), FOUND, side / 36)
+    # Without the empty rows above and below, but for those of the captions.
+    seen = np.flatnonzero(np.asarray(images[-1]).any((1, 2)))
+    images = [image.crop((0, seen[0] - 60, side, seen[-1] + 20))
+              for image in images]
+    key(images[1], side // 16)
     for image, text in zip(images, (
             "1  the scan", "2  the brighter side of the sheets, cell by cell",
             "3  the same, over neighbourhoods",

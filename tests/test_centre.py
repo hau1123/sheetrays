@@ -8,11 +8,12 @@ import pytest
 from scipy.ndimage import gaussian_filter
 from test_scroll import write_zarr
 
-from sheetrays import cli
+from sheetrays import bucket, cli
 from sheetrays.around import slopes, windings_around
-from sheetrays.centre import Section, line_through, png, with_scroll
+from sheetrays.centre import (Centre, Section, line_through, png,
+                              with_scroll)
 from sheetrays.faces import CELL, COVERED, sums_of
-from sheetrays.frame import Umbilicus
+from sheetrays.frame import Frame, Umbilicus
 
 SIZE, PITCH, RADIUS = 480, 9.0, 200
 LAYERS, DEPTH = 6, 32
@@ -96,6 +97,27 @@ def test_centre_command(tmp_path, capsys, half):
     assert 45 < score < 75 if half else score == 100
     assert ("without its centre" in capsys.readouterr().out) == half
     assert (tmp_path / "line.png").read_bytes().startswith(b"\x89PNG")
+
+
+def test_build_looks_for_a_centre_if_none_is_published(tmp_path, monkeypatch):
+    around = np.pad(np.full((20, 20), 5.0), 2, constant_values=np.nan)
+    section = Section(4.0, around, np.zeros((24, 24)), np.ones((24, 24)))
+    asked = []
+
+    def of(scroll):
+        asked.append(scroll)
+        found = Centre(np.array([[4.0, 90.0, 80.0]]), [section])
+        return found, found.document(Frame.scaled(2))
+
+    published = {"A": ["line.json"], "B": []}
+    monkeypatch.setattr(bucket, "umbilici_of", published.get)
+    monkeypatch.setattr(bucket, "surfaces_of", lambda scroll: ["m7"])
+    monkeypatch.setattr(cli.centre, "of", of)
+    assert cli.centre_for("A", tmp_path / "A") is None
+    for _ in range(2):                         # it is kept for the next time
+        file = cli.centre_for("B", tmp_path / "B")
+        assert Umbilicus(file).line.round().tolist() == [[8, 180, 160]]
+    assert asked == ["B"]
 
 
 def test_an_empty_volume_has_no_centre(tmp_path):
