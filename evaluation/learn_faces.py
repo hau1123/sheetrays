@@ -8,8 +8,10 @@ surfaces to 14 pixels outside. What counts is by how much it is brighter
 outside than as far inside. The weights are those that tell the two ways round
 apart best on the scrolls that are learnt from. They are made blind to an even
 slope of the scan, because it grows brighter towards the rim of a scroll for
-other reasons. They are then tried on the other scrolls, one place at a time.
-``sheetrays.faces.WEIGHTS`` holds them rounded.
+other reasons. ``sheetrays.faces.WEIGHTS`` was learnt like this once, from
+whole planes of the same scrolls, and is rounded; what is learnt here, from
+squares that lie anywhere in them, should come out nearly the same. Then the
+weights that are in use are tried on all scrolls, one place at a time.
 """
 
 import argparse
@@ -50,7 +52,8 @@ def centre_line(scroll, scan):
 def profiles(scroll):
     """(n, 2 * REACH + 1) values of the scan across the sheets, from inside
     to outside, in squares that lie anywhere in the scroll."""
-    surfaces, scan, level, about = bucket.coarse(scroll, faces.PIXEL)
+    drawn_in = bucket.scan_of(bucket.published(scroll)[0])[0]
+    surfaces, scan, level, about = bucket.coarse(scroll, faces.PIXEL, drawn_in)
     line = centre_line(scroll, about["scan"])
     line = line.moved(Frame.scaled(2.0 ** -level))
     # Where the scroll is, from the scan at a coarser level.

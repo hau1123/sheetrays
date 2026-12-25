@@ -13,7 +13,7 @@ import numpy as np
 
 from sheetrays.faces import PIXEL
 
-SIZE, LEFT, RIGHT, TOP, BOTTOM = (860, 400), 62, 24, 46, 58
+SIZE, LEFT, RIGHT, TOP, BOTTOM = (860, 400), 78, 24, 46, 58
 INK, SOFT, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 MEAN, EACH = "#257de0", "#b9b9b9"
 STEPS, LEVELS = range(-200, 201, 100), range(-5, 16, 5)
@@ -61,7 +61,9 @@ def drawn(profiles):
             text((SIZE[0] - RIGHT, TOP - 8), "outside: towards the rim",
                  "end"),
             text(((LEFT + SIZE[0] - RIGHT) / 2, SIZE[1] - 12),
-                 "distance across the sheet, micrometres")]
+                 "distance across the sheet, micrometres"),
+            text((0, 0), "brightness of the scan, less its mean", more=
+                 f' transform="translate(18 {(TOP + foot) / 2}) rotate(-90)"')]
     out += [line(values, EACH, 1.2) for values in profiles]
     mean = profiles.mean(0)
     out.append(line(mean, MEAN, 3))
