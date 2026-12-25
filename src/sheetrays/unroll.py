@@ -18,8 +18,13 @@ SPACING = 8
 #: Angles at which the map is asked for the radius of a winding.
 FINE = 480
 #: The surface is drawn to the strands in steps, ever finer: the blur, in rows
-#: and columns, and how far off a strand may be to count, in voxels.
-STEPS = (24, 60.0), (12, 24.0), (6, 12.0), (3, 8.0), (1.5, 6.0), (0.75, 5.0)
+#: and columns, and how far off a strand may be to count, in voxels. Rows stay
+#: blurred enough to lead from one plane of strands to the next. All strands
+#: count until the surface is where most of them are, however much the sheet
+#: is crumpled, and only then are those left out that lie elsewhere.
+STEPS = ((24, 24), np.inf), ((12, 12), np.inf), ((6, 6), np.inf), \
+    ((3, 3), np.inf), ((3, 1.5), np.inf), ((3, 0.75), np.inf), \
+    ((3, 0.4), np.inf), ((3, 0.4), 24.0), ((3, 0.4), 12.0), ((3, 0.4), 6.0)
 
 
 class Unrolled:

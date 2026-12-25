@@ -20,7 +20,8 @@ from scipy.spatial import cKDTree
 import pherc0139_data as traces
 from sheetrays.across import normals, settled
 from sheetrays.cli import opened
-from sheetrays.unroll import Unrolled
+from sheetrays.flatten import evened
+from sheetrays.unroll import SPACING, Unrolled
 from sheetrays.volume import Volume
 
 #: In the count of the kit the wraps w023 to w059 are between these windings.
@@ -73,8 +74,8 @@ def main():
     for begin in range(*a.z, SECTIONS):
         end = min(begin + SECTIONS, a.z[1])
         here = places[(places[:, 0] >= begin + 16) & (places[:, 0] < end - 16)]
-        rough = Unrolled(lines, windings, FIRST, LAST, begin, end,
-                         renumbered).points()
+        rough = evened(Unrolled(lines, windings, FIRST, LAST, begin, end,
+                                renumbered).points(), SPACING)
         for name, strip in zip(found, (rough, settled(surfaces, rough)[0])):
             off = away(here, strip)
             found[name].append(off)

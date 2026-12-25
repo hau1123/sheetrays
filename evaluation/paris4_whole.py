@@ -48,7 +48,7 @@ def marks(name):
 
 
 @njit(cache=True)
-def _unwrapped(turn):
+def unwrapped(turn):
     """Angles in turns on a grid, without jumps from cell to cell; nan where
     there is no surface or no way to the largest part."""
     height, width = turn.shape
@@ -97,14 +97,14 @@ def patches(names, centre, most, random):
 
     with ThreadPoolExecutor(24) as pool:
         for flat, turn in pool.map(one, names):
-            turn = _unwrapped(turn).ravel()
+            turn = unwrapped(turn).ravel()
             good = np.flatnonzero(np.isfinite(turn))
             good = random.permutation(good)[:most]
             if len(good) > 3:
                 yield flat[good], turn[good]
 
 
-def one_winding(sets, found, sense):
+def one_winding(sets, found, centre, sense):
     """For each set of places on one sheet: how many of them carry the number
     most of them carry, how many are on strands, how many carry that number or
     one next to it, and how many turns the sheet makes."""
@@ -113,7 +113,7 @@ def one_winding(sets, found, sense):
     for k, (points, turn) in enumerate(sets):
         # Along a sheet the number falls by the sense with every turn.
         value = found[begin[k]:begin[k + 1]] + sense * np.rint(
-            turn - numbering.turns(points, CENTRE))
+            turn - numbering.turns(points, centre))
         value = value[np.isfinite(value)]
         if len(value) > 3:
             values, count = np.unique(value, return_counts=True)
@@ -165,16 +165,15 @@ def gather(centre, most):
 
 
 def main():
-    global CENTRE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kit", type=Path)
     parser.add_argument("--patches", type=int, default=600)
     parser.add_argument("--out", type=Path)
     a = parser.parse_args()
     kept = numbering.Kept(a.kit / "layers")
-    CENTRE, sense = kept.centre, kept.sense
+    centre, sense = kept.centre, kept.sense
     out = {}
-    groups = gather(CENTRE, a.patches)
+    groups = gather(centre, a.patches)
     places = np.concatenate([p for g in groups.values() for p, _ in g])
     print({k: len(g) for k, g in groups.items()}, len(places), "places",
           flush=True)
@@ -188,7 +187,7 @@ def main():
     for points, winding in lines:
         value = found["lines"][at:at + len(points)]
         at += len(points)
-        turn = numbering.turns(points, CENTRE)
+        turn = numbering.turns(points, centre)
         i, j = np.triu_indices(len(points), 1)
         n = winding[j] - winding[i]
         off = value[j] - value[i] - sense * np.rint(turn[j] - turn[i])
@@ -228,7 +227,7 @@ def main():
 
     for name in ("same", "traced", "made", "grown"):
         out[name] = report(name, one_winding(groups[name], found[name],
-                                             sense))
+                                             centre, sense))
     if a.out:
         a.out.write_text(json.dumps(out, indent=1) + "\n")
 

@@ -18,7 +18,7 @@ dependencies = [
 dynamic = ["version"]
 
 [project.optional-dependencies]
-evaluation = ["pillow"]
+evaluation = ["pillow", "pyarrow"]
 tests = ["pytest", "scikit-image"]
 
 [project.scripts]

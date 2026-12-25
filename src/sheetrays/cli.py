@@ -14,8 +14,10 @@ import tifffile
 from . import __version__, kit, numbering, shell, spiral, store, tracks
 from .across import evenly, settled
 from .count import HEIGHT, SHARE, SPACING, WIDTH
+from .flatten import evened
 from .frame import Frame
 from .gaps import Scan
+from .layers import cut as cut_layers
 from .paint import paint
 from .rays import HALF, Rays
 from .source import Source
@@ -259,17 +261,20 @@ def unroll(a):
     lines, windings, frame, renumbered, begin, end = opened(a)
     first, last = a.windings[0], a.windings[-1]
     strip = Unrolled(lines, windings, first, last, begin, end, renumbered)
-    places, on = strip.points(), strip.shown()
+    places, on = evened(strip.points(), STEP), strip.shown()
     if not a.rough:
         surfaces = json.loads((a.kit / "facts.json").read_text())["surfaces"]
         places, on, _ = settled(Volume(surfaces), places)
+        on = on[np.isfinite(places[..., 0])]
     grid = frame.points(places)
     # As it was read: from the outside in, and with the top on top.
     if windings.sense < 0:
         grid = grid[:, ::-1]
     down = json.loads((a.kit / "spiral-inputs.json").read_text())["scroll"]
     down = down.get("z_direction_is_top_to_bottom")
-    if down is not None and (grid[-1, 0, 0] > grid[0, 0, 0]) != down:
+    half = len(grid) // 2
+    rises = np.nanmean(grid[half:, :, 0]) > np.nanmean(grid[:half, :, 0])
+    if down is not None and rises != down:
         grid = grid[::-1]
     shell.write_tifxyz(a.out, grid, STEP * frame.size,
                        f"windings_{first}_{last}")
@@ -314,11 +319,25 @@ def patch(a):
           "their marks in abs_winding.json")
 
 
-def painted(a):
+def surface(a):
+    """A tifxyz surface in voxels of a volume, and how many of them its nodes
+    are apart."""
     grid = shell.read_tifxyz(a.surface) / a.scale
-    across = np.linalg.norm(np.diff(grid, axis=0), axis=-1)
+    return grid, float(np.nanmedian(
+        np.linalg.norm(np.diff(grid, axis=0), axis=-1)))
+
+
+def layered(a):
+    grid, across = surface(a)
+    size = cut_layers(Volume(a.volume, threads=16), grid, a.out,
+                      across=across, depth=a.depth)
+    print(f"{a.out}: {size[0]} layers of {size[1]} x {size[2]} pixels")
+
+
+def painted(a):
+    grid, across = surface(a)
     picture = paint(Volume(a.volume, threads=16), grid, pixel=a.pixel,
-                    across=np.nanmedian(across), depth=a.depth, mean=a.mean)
+                    across=across, depth=a.depth, mean=a.mean)
     tifffile.imwrite(a.out, picture, compression="zlib")
     print(f"{a.out}: {picture.shape[0]} x {picture.shape[1]} pixels")
 
@@ -459,6 +478,19 @@ def main(argv=None):
                    "as is best for ink")
     p.add_argument("--out", type=Path, required=True, help="tif file to write")
     p.set_defaults(run=painted)
+
+    p = commands.add_parser("layers", help="cut the layers of the scan about "
+                            "an unrolled winding, as a zarr v2 array for ink "
+                            "detection")
+    p.add_argument("surface", type=Path, help="tifxyz surface")
+    p.add_argument("volume", help="zarr v2 volume")
+    p.add_argument("--scale", type=float, default=1.0, help="size of a voxel "
+                   "of the volume in voxels of the surface")
+    p.add_argument("--depth", type=int, default=10, help="layers to each "
+                   "side of the surface, one voxel apart; they run inward, "
+                   "as in the published ones")
+    p.add_argument("--out", type=Path, required=True, help="folder to write")
+    p.set_defaults(run=layered)
 
     w = commands.add_parser("winding", help="tell which winding of a scroll "
                             "that has a kit a place is on")
